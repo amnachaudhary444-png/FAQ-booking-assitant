@@ -1,0 +1,27 @@
+<?php
+
+return [
+
+    'default_auth_profile' => env('GOOGLE_CALENDAR_AUTH_PROFILE', 'service_account'),
+
+    'auth_profiles' => [
+
+        // Recommended: a Google Cloud service account that the business
+        // calendar is shared with ("Make changes to events").
+        'service_account' => [
+            'credentials_json' => env(
+                'GOOGLE_CALENDAR_CREDENTIALS_PATH',
+                storage_path('app/google-calendar/service-account-credentials.json')
+            ),
+        ],
+
+        'oauth' => [
+            'credentials_json' => storage_path('app/google-calendar/oauth-credentials.json'),
+            'token_json' => storage_path('app/google-calendar/oauth-token.json'),
+        ],
+    ],
+
+    'calendar_id' => env('GOOGLE_CALENDAR_ID'),
+
+    'user_to_impersonate' => env('GOOGLE_CALENDAR_IMPERSONATE'),
+];

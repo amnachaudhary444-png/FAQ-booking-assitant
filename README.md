@@ -1,5 +1,7 @@
 # Website FAQ & booking assistant
 
+> **Laravel version:** a Laravel 11 + Livewire 3 + Google Calendar build for an AC installation business in Okara is in [`hvac-laravel/`](hvac-laravel/README.md).
+
 A chat widget for a local business that answers common questions and books appointments. It runs on Claude through the Messages API, and the tool loop runs on your own server. The example config is a family clinic, but the same code works for an HVAC company or a law office: edit `app/business.json` and the rules in `app/prompt.py`.
 
 ```
