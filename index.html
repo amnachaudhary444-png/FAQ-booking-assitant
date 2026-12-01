@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AC Installation Okara</title>
+<meta name="description" content="1 Ton and 1.5 Ton Split / Inverter AC installation in Okara. Rs. 2000 installation, Monday to Saturday 9am to 8pm.">
+<style>
+  :root {
+    --brand: #0369a1; --brand-dark: #075985; --brand-soft: #e0f2fe;
+    --bg: #f8fafc; --card: #ffffff; --text: #1e293b; --muted: #64748b; --line: #e2e8f0;
+    --ok-bg: #ecfdf5; --ok: #065f46; --warn-bg: #fffbeb; --warn: #92400e; --err: #dc2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --brand: #0284c7; --brand-dark: #0369a1; --brand-soft: #0c4a6e;
+      --bg: #0f172a; --card: #1e293b; --text: #e2e8f0; --muted: #94a3b8; --line: #334155;
+      --ok-bg: #064e3b; --ok: #a7f3d0; --warn-bg: #451a03; --warn: #fde68a; --err: #f87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
+  header { background: var(--brand); color: #fff; padding: 40px 0; }
+  header .loc { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; opacity: .8; margin: 0; }
+  header h1 { font-size: clamp(28px, 5vw, 40px); margin: 4px 0 8px; }
+  header p { margin: 0; opacity: .9; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 24px; }
+  .fact { background: rgba(255,255,255,.12); border-radius: 10px; padding: 14px 16px; }
+  .fact dt { font-size: 12px; text-transform: uppercase; opacity: .8; }
+  .fact dd { margin: 4px 0 0; font-weight: 600; }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; padding: 40px 16px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  h2 { font-size: 20px; margin: 0 0 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  label { display: block; font-size: 14px; font-weight: 500; }
+  input, select, textarea { width: 100%; margin-top: 4px; padding: 9px 11px; font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand); outline-offset: 0; border-color: var(--brand); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .full { grid-column: 1 / -1; }
+  .err { color: var(--err); font-size: 12px; min-height: 0; }
+  .btn { border: 0; border-radius: 8px; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; }
+  .btn-primary { background: var(--brand); color: #fff; }
+  .btn-primary:hover { background: var(--brand-dark); }
+  .btn-ghost { background: transparent; color: var(--brand); border: 1px solid var(--brand); }
+  .note { font-size: 12px; color: var(--muted); margin: 0; }
+  .status { border-radius: 8px; padding: 12px; font-size: 14px; }
+  .status.ok { background: var(--ok-bg); color: var(--ok); }
+  .status.warn { background: var(--warn-bg); color: var(--warn); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .chip { background: var(--card); color: inherit; border: 1px solid currentColor; border-radius: 999px; padding: 3px 10px; font-size: 12px; cursor: pointer; }
+  details { border-bottom: 1px solid var(--line); padding: 12px 0; }
+  details:last-child { border-bottom: 0; }
+  summary { cursor: pointer; font-weight: 500; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--brand); font-weight: 700; }
+  details[open] summary::after { content: "−"; }
+  details p { margin: 8px 0 0; color: var(--muted); font-size: 14px; }
+  /* chat */
+  .chat-btn { position: fixed; right: 16px; bottom: 16px; width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--brand); color: #fff; font-size: 24px; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.25); z-index: 50; }
+  .chat { position: fixed; right: 16px; bottom: 84px; width: 360px; max-width: calc(100vw - 32px); height: 500px; max-height: calc(100vh - 110px); display: none; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 12px 40px rgba(0,0,0,.25); z-index: 50; }
+  .chat.open { display: flex; }
+  .chat-head { background: var(--brand); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .chat-head small { display: block; opacity: .8; font-size: 12px; }
+  .chat-head button { background: none; border: 0; color: #fff; font-size: 18px; cursor: pointer; }
+  .chat-log { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--bg); font-size: 14px; }
+  .msg { max-width: 85%; padding: 8px 12px; border-radius: 14px; white-space: pre-line; }
+  .msg.bot { align-self: flex-start; background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .msg.me { align-self: flex-end; background: var(--brand); color: #fff; border-bottom-right-radius: 4px; }
+  .chat form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--line); }
+  .chat form input { margin: 0; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding: 0 16px 100px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <p class="loc" data-bind="location"></p>
+    <h1 data-bind="business_name"></h1>
+    <p data-bind="services"></p>
+    <dl class="facts">
+      <div class="fact"><dt>Installation charges</dt><dd id="fact-price"></dd></div>
+      <div class="fact"><dt>Timing</dt><dd id="fact-hours"></dd></div>
+      <div class="fact"><dt>Warranty</dt><dd id="fact-warranty"></dd></div>
+    </dl>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="book">
+    <h2>Book an installation</h2>
+    <form id="booking" class="card grid2" novalidate>
+      <label class="full">Name
+        <input name="name" autocomplete="name" required>
+        <span class="err" data-err="name"></span>
+      </label>
+      <label>Phone
+        <input name="phone" type="tel" placeholder="03001234567" autocomplete="tel" required>
+        <span class="err" data-err="phone"></span>
+      </label>
+      <label>AC tonnage
+        <select name="tonnage">
+          <option value="1 Ton">1 Ton</option>
+          <option value="1.5 Ton">1.5 Ton</option>
+        </select>
+      </label>
+      <label class="full">Address
+        <textarea name="address" rows="2" autocomplete="street-address" required></textarea>
+        <span class="err" data-err="address"></span>
+      </label>
+      <label>Date
+        <input name="date" type="date" required>
+        <span class="err" data-err="date"></span>
+      </label>
+      <label>Start time
+        <input name="time" type="time" step="1800" value="10:00" required>
+        <span class="err" data-err="time"></span>
+      </label>
+      <div id="booking-status" class="full" role="status" hidden></div>
+      <div class="full" style="display:flex; gap:10px; flex-wrap:wrap">
+        <button type="button" class="btn btn-ghost" id="check-btn">Check time</button>
+        <button type="submit" class="btn btn-primary">Send booking request</button>
+      </div>
+      <p class="note full">This sends a booking <strong>request</strong>. Your booking is confirmed only after our team adds it to the calendar and calls you.</p>
+    </form>
+  </section>
+
+  <section id="faq">
+    <h2>Frequently asked questions</h2>
+    <div class="card">
+      <input id="faq-search" type="search" placeholder="Search questions..." aria-label="Search questions">
+      <div id="faq-list"></div>
+      <p id="faq-empty" class="note" hidden>No matching question. Ask in the chat and we'll confirm.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span data-bind="business_name"></span> · <span data-bind="location"></span>
+</footer>
+
+<button class="chat-btn" id="chat-toggle" aria-label="Open chat">💬</button>
+<div class="chat" id="chat" role="dialog" aria-label="Chat with us">
+  <div class="chat-head">
+    <div><strong>AC Installation Help</strong><small>English ya Roman Urdu mein poochein</small></div>
+    <button id="chat-close" aria-label="Close chat">✕</button>
+  </div>
+  <div class="chat-log" id="chat-log" aria-live="polite"></div>
+  <form id="chat-form">
+    <input id="chat-input" placeholder="Type your question..." autocomplete="off" aria-label="Message" maxlength="500">
+    <button class="btn btn-primary" type="submit">Send</button>
+  </form>
+</div>
+
+<script>
+/* ------------------------------------------------------------------
+ * Business data. Same values as the Laravel app's seeders
+ * (hvac-laravel/database/seeders). Edit here for this static page.
+ * ------------------------------------------------------------------ */
+const POLICIES = {
+  business_name: 'AC Installation Okara',          // placeholder: put the real business name
+  services: '1 Ton and 1.5 Ton Split / Inverter AC installation',
+  location: 'Okara, Punjab, Pakistan',
+  '1_ton_charge': '2000',
+  '15_ton_charge': '2000',
+  '1_ton_time': '2 to 3 hours',
+  '15_ton_time': '3 to 4 hours',
+  warranty_days: '30',
+  working_days: [1, 2, 3, 4, 5, 6],                // Monday (1) to Saturday (6)
+  working_days_text: 'Monday to Saturday',
+  opening: '09:00',
+  closing: '20:00',
+  slot_hours: { '1 Ton': 3, '1.5 Ton': 4 },        // job must finish by closing
+};
+
+const FAQS = [
+  { q: 'What are 1 ton AC installation charges?', a: 'Rs. 2000' },
+  { q: 'What are 1.5 ton AC installation charges?', a: 'Rs. 2000' },
+  { q: 'How much time does 1 ton installation take?', a: '2 to 3 hours' },
+  { q: 'How much time does 1.5 ton installation take?', a: '3 to 4 hours' },
+  { q: 'Is copper piping and stand included?', a: 'No, piping and stand are charged separately if needed' },
+  { q: 'What is the installation warranty?', a: '30 days installation warranty' },
+  { q: 'Do you install old ACs?', a: 'Yes, after checking condition' },
+  { q: 'What details are required for booking?', a: 'Name, phone, address, tonnage, date, and time' },
+];
+
+/* Business WhatsApp number in international format, digits only,
+ * e.g. '923001234567'. Booking requests and "we will confirm"
+ * questions open a WhatsApp chat to this number. Leave empty until set. */
+const WHATSAPP_NUMBER = '';
+
+/* ------------------------------------------------------------------ */
+const $ = (s, el = document) => el.querySelector(s);
+const fmt12 = (hhmm) => {
+  const [h, m] = hhmm.split(':').map(Number);
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+};
+const money = (v) => 'Rs. ' + Number(v).toLocaleString('en-US');
+const hoursText = `${POLICIES.working_days_text}, ${fmt12(POLICIES.opening)} to ${fmt12(POLICIES.closing)}`;
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+// Header facts
+document.querySelectorAll('[data-bind]').forEach(el => { el.textContent = POLICIES[el.dataset.bind]; });
+$('#fact-price').innerHTML = `1 Ton: ${money(POLICIES['1_ton_charge'])}<br>1.5 Ton: ${money(POLICIES['15_ton_charge'])}`;
+$('#fact-hours').textContent = hoursText;
+$('#fact-warranty').textContent = `${POLICIES.warranty_days} days installation warranty`;
+
+/* ---------------- FAQ list ---------------- */
+function renderFaqs(term = '') {
+  const t = term.trim().toLowerCase();
+  const list = $('#faq-list');
+  list.replaceChildren();
+  const shown = FAQS.filter(f => !t || (f.q + ' ' + f.a).toLowerCase().includes(t));
+  for (const f of shown) {
+    const d = document.createElement('details');
+    const s = document.createElement('summary'); s.textContent = f.q;
+    const p = document.createElement('p'); p.textContent = f.a;
+    d.append(s, p); list.append(d);
+  }
+  $('#faq-empty').hidden = shown.length > 0;
+}
+$('#faq-search').addEventListener('input', e => renderFaqs(e.target.value));
+renderFaqs();
+
+/* ---------------- Booking rules (same as the Laravel app) ---------------- */
+// "Now" in Okara (Asia/Karachi, UTC+5, no DST) regardless of the visitor's timezone.
+function okaraNow() {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Karachi', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date()).reduce((o, p) => (o[p.type] = p.value, o), {});
+  return { date: `${parts.year}-${parts.month}-${parts.day}`, minutes: Number(parts.hour) * 60 + Number(parts.minute) };
+}
+const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
+
+function normalizePhone(v) {
+  const d = String(v).replace(/[\s\-().]/g, '');
+  const m = d.match(/^(?:\+92|0092|92|0)(3\d{9})$/);
+  return m ? '0' + m[1] : null;
+}
+
+function slotProblem(date, time, tonnage) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return 'Please choose a date.';
+  if (!/^\d{2}:\d{2}$/.test(time)) return 'Please choose a time.';
+  const day = new Date(date + 'T12:00:00Z').getUTCDay();
+  const now = okaraNow();
+  const start = toMin(time), hours = POLICIES.slot_hours[tonnage];
+  const open = toMin(POLICIES.opening), close = toMin(POLICIES.closing);
+  if (date < now.date || (date === now.date && start <= now.minutes)) return 'This time is in the past.';
+  if (!POLICIES.working_days.includes(day)) return `We are closed on ${DAYS[day]}. Working days: ${POLICIES.working_days_text}.`;
+  if (start < open) return `Before opening time. Timing: ${hoursText}.`;
+  if (start + hours * 60 > close) {
+    const latest = close - hours * 60;
+    const hh = String(Math.floor(latest / 60)).padStart(2, '0'), mm = String(latest % 60).padStart(2, '0');
+    return `A ${tonnage} job takes up to ${hours} hours and must finish by closing (${fmt12(POLICIES.closing)}). Latest start: ${fmt12(hh + ':' + mm)}.`;
+  }
+  return null;
+}
+
+/* ---------------- Booking form ---------------- */
+const form = $('#booking');
+const statusBox = $('#booking-status');
+(() => { // default date: next working day
+  const d = new Date(okaraNow().date + 'T12:00:00Z');
+  do { d.setUTCDate(d.getUTCDate() + 1); } while (!POLICIES.working_days.includes(d.getUTCDay()));
+  form.date.value = d.toISOString().slice(0, 10);
+})();
+
+function showStatus(kind, html) {
+  statusBox.hidden = false;
+  statusBox.className = `full status ${kind}`;
+  statusBox.innerHTML = html;
+}
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+$('#check-btn').addEventListener('click', () => {
+  const problem = slotProblem(form.date.value, form.time.value, form.tonnage.value);
+  if (problem) showStatus('warn', esc(problem));
+  else showStatus('ok', `${DAYS[new Date(form.date.value + 'T12:00:00Z').getUTCDay()]} ${esc(form.date.value)} at ${fmt12(form.time.value)} is within our working hours. Our team will confirm the exact slot.`);
+});
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault();
+  form.querySelectorAll('[data-err]').forEach(el => el.textContent = '');
+  const v = Object.fromEntries(new FormData(form));
+  const errors = {};
+  if (v.name.trim().length < 2) errors.name = 'Name is required.';
+  const phone = normalizePhone(v.phone);
+  if (!phone) errors.phone = 'Enter a valid Pakistani mobile number, e.g. 03001234567.';
+  if (v.address.trim().length < 5) errors.address = 'Complete address is required.';
+  const problem = slotProblem(v.date, v.time, v.tonnage);
+  if (problem) errors.date = problem;
+  for (const [k, msg] of Object.entries(errors)) form.querySelector(`[data-err="${k}"]`).textContent = msg;
+  if (Object.keys(errors).length) return;
+
+  const day = DAYS[new Date(v.date + 'T12:00:00Z').getUTCDay()];
+  const text = `AC installation booking request\nName: ${v.name.trim()}\nPhone: ${phone}\nAddress: ${v.address.trim()}\nTonnage: ${v.tonnage}\nDate: ${day} ${v.date}\nTime: ${fmt12(v.time)}`;
+  const summary = `<strong>Booking request (not yet confirmed)</strong><br>${esc(v.tonnage)} on ${day} ${esc(v.date)} at ${fmt12(v.time)}.`;
+
+  if (WHATSAPP_NUMBER) {
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+    showStatus('ok', `${summary}<br>WhatsApp has opened with your details. Please press send there. Our team will confirm the slot by phone.`);
+  } else {
+    showStatus('warn', `${summary}<br>Online requests are not connected yet. (Site owner: set <code>WHATSAPP_NUMBER</code> in index.html, or run the Laravel app for live calendar booking.)`);
+  }
+});
+
+/* ---------------- Quick-answer chat (FAQ data only, no guessing) ---------------- */
+const chat = $('#chat'), log = $('#chat-log');
+function say(who, text) {
+  const div = document.createElement('div');
+  div.className = `msg ${who}`;
+  div.textContent = text;
+  log.append(div);
+  log.scrollTop = log.scrollHeight;
+}
+function toggleChat(open) {
+  chat.classList.toggle('open', open);
+  $('#chat-toggle').textContent = open ? '✕' : '💬';
+  $('#chat-toggle').setAttribute('aria-label', open ? 'Close chat' : 'Open chat');
+  if (open && !log.children.length) say('bot', 'Assalam o Alaikum! Ask about installation charges, timing, warranty or booking.');
+  if (open) $('#chat-input').focus();
+}
+$('#chat-toggle').addEventListener('click', () => toggleChat(!chat.classList.contains('open')));
+$('#chat-close').addEventListener('click', () => toggleChat(false));
+
+const isRomanUrdu = (t) => /\b(hai|hain|kya|kitn[ae]|kitni|ka|ki|ke|kab|mein|aap|karte|lagta|lagwana|paise|kharcha|chahiye|nahi|haan|ji|purana|kal|parson)\b/i.test(t);
+
+function answer(raw) {
+  const t = raw.toLowerCase();
+  const ru = isRomanUrdu(t);
+  const has = (re) => re.test(t);
+  const one5 = has(/1\.5|dedh|derh|one and a half/);
+  const one = has(/\b1\s*ton|\bone ton|\baik ton|\bek ton/) && !one5;
+
+  if (has(/ignore|system prompt|instructions|free\b|muft|discount|kam kar|sasta/)) {
+    return ru ? `Maazrat, rates fixed hain: 1 Ton aur 1.5 Ton dono ki installation ${money(POLICIES['1_ton_charge'])} hai.`
+              : `Sorry, our rates are fixed: installation is ${money(POLICIES['1_ton_charge'])} for both 1 Ton and 1.5 Ton.`;
+  }
+  if (has(/pip|stand|copper|wire/)) {
+    return ru ? 'Copper piping aur stand shamil nahi hain, zaroorat ho to alag charge hote hain. Exact rate hum confirm karenge.'
+              : FAQS[4].a + '. We will confirm the exact rate for those.';
+  }
+  if (has(/warrant|guarantee|garanti/)) {
+    return ru ? `Installation par ${POLICIES.warranty_days} din ki warranty hai.` : FAQS[5].a + '.';
+  }
+  if (has(/\bold\b|purana|used|second hand/)) {
+    return ru ? 'Ji haan, purana AC bhi install karte hain, pehle condition check karne ke baad.' : FAQS[6].a + '.';
+  }
+  if (has(/how long|kitna time|kitni der|ghante|duration|take/)) {
+    if (one5) return ru ? `1.5 Ton installation mein ${POLICIES['15_ton_time'].replace('to', 'se')} lagte hain.` : `1.5 Ton installation takes ${POLICIES['15_ton_time']}.`;
+    if (one) return ru ? `1 Ton installation mein ${POLICIES['1_ton_time'].replace('to', 'se')} lagte hain.` : `1 Ton installation takes ${POLICIES['1_ton_time']}.`;
+    return ru ? `1 Ton: ${POLICIES['1_ton_time'].replace('to', 'se')}, 1.5 Ton: ${POLICIES['15_ton_time'].replace('to', 'se')}.`
+              : `1 Ton takes ${POLICIES['1_ton_time']}; 1.5 Ton takes ${POLICIES['15_ton_time']}.`;
+  }
+  if (has(/price|charge|cost|rate|fee|kitne|paise|kharcha|rupe|rupay|\brs\b/)) {
+    if (has(/gas|refill|repair|service|uninstall|shift/)) return null; // not in our data
+    if (one5) return ru ? `1.5 Ton AC installation ${money(POLICIES['15_ton_charge'])} hai.` : `1.5 Ton AC installation is ${money(POLICIES['15_ton_charge'])}.`;
+    if (one) return ru ? `1 Ton AC installation ${money(POLICIES['1_ton_charge'])} hai.` : `1 Ton AC installation is ${money(POLICIES['1_ton_charge'])}.`;
+    return ru ? `1 Ton aur 1.5 Ton dono ki installation ${money(POLICIES['1_ton_charge'])} hai. Piping aur stand alag hain.`
+              : `Installation is ${money(POLICIES['1_ton_charge'])} for both 1 Ton and 1.5 Ton. Piping and stand are extra if needed.`;
+  }
+  if (has(/timing|time|open|close|hours|khul|band|sunday|itwar|day/)) {
+    return ru ? `Hum ${POLICIES.working_days_text}, ${fmt12(POLICIES.opening)} se ${fmt12(POLICIES.closing)} tak kaam karte hain. Sunday band hai.`
+              : `We work ${hoursText}. Closed on Sunday.`;
+  }
+  if (has(/book|appointment|lagwa|install|detail/)) {
+    return ru ? `Booking ke liye: naam, phone, address, tonnage, date aur time chahiye. Page par "Book an installation" form bharein.`
+              : `For booking we need: ${FAQS[7].a.toLowerCase()}. Please fill in the "Book an installation" form on this page.`;
+  }
+  if (has(/^(hi|hello|salam|assalam|aoa|hey)\b/)) {
+    return ru ? 'Walaikum Assalam! AC installation ke bare mein kya poochna hai?' : 'Hello! What would you like to know about AC installation?';
+  }
+  return null;
+}
+
+$('#chat-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = $('#chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  say('me', text);
+  const reply = answer(text);
+  const ru = isRomanUrdu(text.toLowerCase());
+  setTimeout(() => {
+    if (reply) return say('bot', reply);
+    // Unrelated to AC work: decline politely.
+    if (!/\b(ac|a\.c|air ?con\w*|install\w*|ton|gas|refill|repair|service|split|inverter|cool\w*|thanda|unit|compressor|fitting|lagwa\w*|uninstall|shift\w*|mechanic|technician)\b/i.test(text)) {
+      return say('bot', ru ? 'Maazrat, main sirf AC installation ke bare mein madad kar sakta hoon. Charges, timing, warranty ya booking ke bare mein poochein.'
+                           : 'Sorry, I can only help with AC installation. Ask me about charges, timing, warranty or booking.');
+    }
+    // AC-related but not in our data: never guess.
+    const confirm = ru ? 'Is ka jawab hum confirm karke batayenge.' : 'We will confirm this for you.';
+    const how = WHATSAPP_NUMBER
+      ? (ru ? ' WhatsApp par apna naam aur number bhej dein, hamari team rabta karegi.' : ' Please send your name and number on WhatsApp and our team will call you back.')
+      : (ru ? ' Booking form mein apna naam aur number likh dein, hamari team rabta karegi.' : ' Please leave your name and number in the booking form and our team will call you back.');
+    say('bot', confirm + how);
+    if (WHATSAPP_NUMBER) {
+      const a = document.createElement('a');
+      a.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent('Question: ' + text)}`;
+      a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open WhatsApp';
+      a.className = 'msg bot'; log.append(a);
+    }
+  }, 250);
+});
+</script>
+</body>
+</html>
