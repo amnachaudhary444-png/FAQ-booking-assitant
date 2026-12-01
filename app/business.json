@@ -1,0 +1,58 @@
+{
+  "_comment": "EXAMPLE DATA. Replace every value with the business's real details before going live. The assistant may only state facts that appear in this file or in tool results.",
+  "name": "Brightwater Family Clinic",
+  "kind": "family medicine clinic",
+  "assistant_name": "Brightwater Assistant",
+  "timezone": "America/Chicago",
+  "address": "214 Lakeview Ave, Suite 3, Springfield",
+  "phone": "(555) 010-4477",
+  "email": "frontdesk@brightwater-clinic.example",
+  "website": "https://brightwater-clinic.example",
+  "emergency_instruction": "If this might be an emergency (chest pain, trouble breathing, signs of stroke, severe bleeding, or thoughts of harming yourself), call 911 now. For a mental health crisis you can also call or text 988.",
+  "hours": {
+    "mon": ["08:00", "18:00"],
+    "tue": ["08:00", "18:00"],
+    "wed": ["08:00", "18:00"],
+    "thu": ["08:00", "18:00"],
+    "fri": ["08:00", "17:00"],
+    "sat": ["09:00", "13:00"],
+    "sun": null
+  },
+  "closed_dates": ["2026-12-24", "2026-12-25", "2027-01-01"],
+  "booking": {
+    "slot_step_minutes": 30,
+    "min_notice_hours": 2,
+    "horizon_days": 60,
+    "hold_minutes": 10,
+    "max_slots_per_day_shown": 4
+  },
+  "services": [
+    {"id": "new_patient", "name": "New patient visit", "duration_min": 45, "price": "$120", "notes": "First visit for new patients. Bring photo ID, insurance card and a list of current medications."},
+    {"id": "follow_up", "name": "Follow-up visit", "duration_min": 20, "price": "$75", "notes": "For existing patients."},
+    {"id": "annual_physical", "name": "Annual physical", "duration_min": 40, "price": "$150", "notes": "Often covered in full by insurance as preventive care; the front desk can check your plan."},
+    {"id": "sports_physical", "name": "Sports / school physical", "duration_min": 30, "price": "$60", "notes": "Bring any forms that need to be signed."},
+    {"id": "flu_shot", "name": "Flu shot", "duration_min": 15, "price": "$35", "notes": "Ages 6 months and up."}
+  ],
+  "prices_note": "Listed prices are self-pay prices for the visit itself. Lab work, tests and procedures are billed separately and the front desk confirms those costs.",
+  "insurance_accepted": ["Aetna", "Blue Cross Blue Shield", "Cigna", "UnitedHealthcare", "Medicare"],
+  "insurance_note": "Coverage depends on your specific plan; the front desk can verify benefits before your visit.",
+  "policies": [
+    "Please arrive 15 minutes early to your first visit.",
+    "Cancel or reschedule at least 24 hours ahead. Late cancellations and no-shows are charged a $25 fee.",
+    "Payment is due at the time of the visit. We take cash, all major cards and HSA/FSA cards.",
+    "Walk-ins are seen only if there is an open slot; booking ahead is recommended.",
+    "Patients under 18 need a parent or guardian present."
+  ],
+  "faqs": [
+    {"q": "Where do I park?", "a": "Free parking in the lot behind the building; the entrance is on the lot side."},
+    {"q": "Is the clinic wheelchair accessible?", "a": "Yes, step-free entrance and an elevator to Suite 3."},
+    {"q": "Do you offer telehealth?", "a": "Yes, for follow-up visits only. The front desk sets these up, so request a callback."},
+    {"q": "How do I get my medical records or test results?", "a": "Through the patient portal on our website, or by calling the front desk. The assistant cannot access or discuss records or results."},
+    {"q": "Do you do prescription refills?", "a": "Refill requests go to the care team through the patient portal or by calling the front desk. The assistant cannot handle refills."}
+  ],
+  "handover": {
+    "callback_window": "within one business day (usually the same day if requested before 3 pm)",
+    "out_of_scope": ["rescheduling or cancelling an existing appointment", "billing questions about a past visit", "insurance benefit checks", "telehealth set-up", "complaints"]
+  },
+  "tone": "Warm, calm and brief, like a good front-desk receptionist. Plain language, no jargon."
+}
