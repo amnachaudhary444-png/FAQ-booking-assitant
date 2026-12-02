@@ -39,6 +39,10 @@
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .full { grid-column: 1 / -1; }
   .err { color: var(--err); font-size: 12px; min-height: 0; }
+  .status.bad { background: #fef2f2; color: var(--err); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .status.bad { background: #450a0a; } }
+  input.invalid, textarea.invalid, select.invalid { border-color: var(--err); }
+  .status .btn { margin-top: 10px; font-size: 14px; padding: 8px 12px; }
   .btn { border: 0; border-radius: 8px; padding: 10px 16px; font: inherit; font-weight: 600; cursor: pointer; }
   .btn-primary { background: var(--brand); color: #fff; }
   .btn-primary:hover { background: var(--brand-dark); }
@@ -73,16 +77,22 @@
 </style>
 </head>
 <body>
+<noscript>
+  <div style="background:#b91c1c;color:#fff;padding:14px 16px;text-align:center;font-weight:600">
+    The booking form and chat need JavaScript. Please open this file in Chrome, Edge or Safari
+    (not inside WhatsApp or a file viewer).
+  </div>
+</noscript>
 
 <header>
   <div class="wrap">
-    <p class="loc" data-bind="location"></p>
-    <h1 data-bind="business_name"></h1>
-    <p data-bind="services"></p>
+    <p class="loc" data-bind="location">Okara, Punjab, Pakistan</p>
+    <h1 data-bind="business_name">AC Installation Okara</h1>
+    <p data-bind="services">1 Ton and 1.5 Ton Split / Inverter AC installation</p>
     <dl class="facts">
-      <div class="fact"><dt>Installation charges</dt><dd id="fact-price"></dd></div>
-      <div class="fact"><dt>Timing</dt><dd id="fact-hours"></dd></div>
-      <div class="fact"><dt>Warranty</dt><dd id="fact-warranty"></dd></div>
+      <div class="fact"><dt>Installation charges</dt><dd id="fact-price">1 Ton: Rs. 2,000<br>1.5 Ton: Rs. 2,000</dd></div>
+      <div class="fact"><dt>Timing</dt><dd id="fact-hours">Monday to Saturday, 9:00 AM to 8:00 PM</dd></div>
+      <div class="fact"><dt>Warranty</dt><dd id="fact-warranty">30 days installation warranty</dd></div>
     </dl>
   </div>
 </header>
@@ -90,7 +100,7 @@
 <main class="wrap">
   <section id="book">
     <h2>Book an installation</h2>
-    <form id="booking" class="card grid2" novalidate>
+    <form id="booking" class="card grid2" action="javascript:void(0)" novalidate>
       <label class="full">Name
         <input name="name" autocomplete="name" required>
         <span class="err" data-err="name"></span>
@@ -117,7 +127,7 @@
         <input name="time" type="time" step="1800" value="10:00" required>
         <span class="err" data-err="time"></span>
       </label>
-      <div id="booking-status" class="full" role="status" hidden></div>
+      <div id="booking-status" class="full" role="status" aria-live="polite" tabindex="-1" hidden></div>
       <div class="full" style="display:flex; gap:10px; flex-wrap:wrap">
         <button type="button" class="btn btn-ghost" id="check-btn">Check time</button>
         <button type="submit" class="btn btn-primary">Send booking request</button>
@@ -137,7 +147,7 @@
 </main>
 
 <footer>
-  <span data-bind="business_name"></span> · <span data-bind="location"></span>
+  <span data-bind="business_name">AC Installation Okara</span> · <span data-bind="location">Okara, Punjab, Pakistan</span>
 </footer>
 
 <button class="chat-btn" id="chat-toggle" aria-label="Open chat">💬</button>
@@ -238,20 +248,42 @@ function normalizePhone(v) {
   return m ? '0' + m[1] : null;
 }
 
-function slotProblem(date, time, tonnage) {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return 'Please choose a date.';
-  if (!/^\d{2}:\d{2}$/.test(time)) return 'Please choose a time.';
+// Accept "2026-12-03" (date picker) and "03/12/2026" or "3-12-2026" (typed, day first).
+function normalizeDate(v) {
+  v = String(v || '').trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return v;
+  const m = v.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/);
+  return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : null;
+}
+// Accept "10:00", "10:00:00" and "10:00 AM" / "3 pm".
+function normalizeTime(v) {
+  v = String(v || '').trim().toLowerCase();
+  let m = v.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
+  if (m) return `${m[1].padStart(2, '0')}:${m[2]}`;
+  m = v.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)$/);
+  if (!m) return null;
+  let h = Number(m[1]) % 12;
+  if (m[3] === 'pm') h += 12;
+  return `${String(h).padStart(2, '0')}:${m[2] || '00'}`;
+}
+
+// Returns null when OK, or {field, message}.
+function slotProblem(rawDate, rawTime, tonnage) {
+  const date = normalizeDate(rawDate), time = normalizeTime(rawTime);
+  if (!date) return { field: 'date', message: 'Please choose a date.' };
+  if (!time) return { field: 'time', message: 'Please choose a start time.' };
   const day = new Date(date + 'T12:00:00Z').getUTCDay();
+  if (Number.isNaN(day)) return { field: 'date', message: 'Please choose a valid date.' };
   const now = okaraNow();
   const start = toMin(time), hours = POLICIES.slot_hours[tonnage];
   const open = toMin(POLICIES.opening), close = toMin(POLICIES.closing);
-  if (date < now.date || (date === now.date && start <= now.minutes)) return 'This time is in the past.';
-  if (!POLICIES.working_days.includes(day)) return `We are closed on ${DAYS[day]}. Working days: ${POLICIES.working_days_text}.`;
-  if (start < open) return `Before opening time. Timing: ${hoursText}.`;
+  if (date < now.date || (date === now.date && start <= now.minutes)) return { field: 'date', message: 'This date or time is in the past.' };
+  if (!POLICIES.working_days.includes(day)) return { field: 'date', message: `We are closed on ${DAYS[day]}. Working days: ${POLICIES.working_days_text}.` };
+  if (start < open) return { field: 'time', message: `Before opening time. Timing: ${hoursText}.` };
   if (start + hours * 60 > close) {
     const latest = close - hours * 60;
     const hh = String(Math.floor(latest / 60)).padStart(2, '0'), mm = String(latest % 60).padStart(2, '0');
-    return `A ${tonnage} job takes up to ${hours} hours and must finish by closing (${fmt12(POLICIES.closing)}). Latest start: ${fmt12(hh + ':' + mm)}.`;
+    return { field: 'time', message: `A ${tonnage} job takes up to ${hours} hours and must finish by ${fmt12(POLICIES.closing)}. Latest start: ${fmt12(hh + ':' + mm)}.` };
   }
   return null;
 }
@@ -265,42 +297,69 @@ const statusBox = $('#booking-status');
   form.date.value = d.toISOString().slice(0, 10);
 })();
 
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
 function showStatus(kind, html) {
   statusBox.hidden = false;
   statusBox.className = `full status ${kind}`;
   statusBox.innerHTML = html;
+  // Make sure the message is on screen (important on phones).
+  statusBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
-const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function clearErrors() {
+  form.querySelectorAll('[data-err]').forEach(el => (el.textContent = ''));
+  form.querySelectorAll('.invalid').forEach(el => el.classList.remove('invalid'));
+}
 
 $('#check-btn').addEventListener('click', () => {
+  clearErrors();
   const problem = slotProblem(form.date.value, form.time.value, form.tonnage.value);
-  if (problem) showStatus('warn', esc(problem));
-  else showStatus('ok', `${DAYS[new Date(form.date.value + 'T12:00:00Z').getUTCDay()]} ${esc(form.date.value)} at ${fmt12(form.time.value)} is within our working hours. Our team will confirm the exact slot.`);
+  if (problem) return showStatus('warn', esc(problem.message));
+  const date = normalizeDate(form.date.value), time = normalizeTime(form.time.value);
+  showStatus('ok', `${DAYS[new Date(date + 'T12:00:00Z').getUTCDay()]} ${esc(date)} at ${fmt12(time)} is within our working hours. Our team will confirm the exact slot.`);
 });
 
 form.addEventListener('submit', (e) => {
   e.preventDefault();
-  form.querySelectorAll('[data-err]').forEach(el => el.textContent = '');
+  clearErrors();
   const v = Object.fromEntries(new FormData(form));
   const errors = {};
-  if (v.name.trim().length < 2) errors.name = 'Name is required.';
+  if (String(v.name || '').trim().length < 2) errors.name = 'Please enter your name.';
   const phone = normalizePhone(v.phone);
-  if (!phone) errors.phone = 'Enter a valid Pakistani mobile number, e.g. 03001234567.';
-  if (v.address.trim().length < 5) errors.address = 'Complete address is required.';
+  if (!phone) errors.phone = 'Enter a valid mobile number, e.g. 03001234567.';
+  if (String(v.address || '').trim().length < 5) errors.address = 'Please enter your full address.';
   const problem = slotProblem(v.date, v.time, v.tonnage);
-  if (problem) errors.date = problem;
-  for (const [k, msg] of Object.entries(errors)) form.querySelector(`[data-err="${k}"]`).textContent = msg;
-  if (Object.keys(errors).length) return;
+  if (problem) errors[problem.field] = problem.message;
 
-  const day = DAYS[new Date(v.date + 'T12:00:00Z').getUTCDay()];
-  const text = `AC installation booking request\nName: ${v.name.trim()}\nPhone: ${phone}\nAddress: ${v.address.trim()}\nTonnage: ${v.tonnage}\nDate: ${day} ${v.date}\nTime: ${fmt12(v.time)}`;
-  const summary = `<strong>Booking request (not yet confirmed)</strong><br>${esc(v.tonnage)} on ${day} ${esc(v.date)} at ${fmt12(v.time)}.`;
+  const fields = Object.keys(errors);
+  if (fields.length) {
+    for (const k of fields) {
+      form.querySelector(`[data-err="${k}"]`).textContent = errors[k];
+      form.elements[k].classList.add('invalid');
+    }
+    showStatus('bad', '<strong>Please fix the fields marked in red:</strong><br>' + fields.map(k => esc(errors[k])).join('<br>'));
+    form.elements[fields[0]].focus({ preventScroll: true });
+    return;
+  }
+
+  const date = normalizeDate(v.date), time = normalizeTime(v.time);
+  const day = DAYS[new Date(date + 'T12:00:00Z').getUTCDay()];
+  const text = `AC installation booking request\nName: ${v.name.trim()}\nPhone: ${phone}\nAddress: ${v.address.trim()}\nTonnage: ${v.tonnage}\nDate: ${day} ${date}\nTime: ${fmt12(time)}`;
+  const summary = `<strong>Booking request ready (not yet confirmed)</strong><br>${esc(v.tonnage)} on ${day} ${esc(date)} at ${fmt12(time)}.`;
 
   if (WHATSAPP_NUMBER) {
-    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-    showStatus('ok', `${summary}<br>WhatsApp has opened with your details. Please press send there. Our team will confirm the slot by phone.`);
+    const wa = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+    showStatus('ok', `${summary}<br>Tap the button to send it to us on WhatsApp. Our team will confirm the slot by phone.<br>
+      <a class="btn btn-primary" href="${wa}" target="_blank" rel="noopener" style="display:inline-block;text-decoration:none">Send on WhatsApp</a>`);
   } else {
-    showStatus('warn', `${summary}<br>Online requests are not connected yet. (Site owner: set <code>WHATSAPP_NUMBER</code> in index.html, or run the Laravel app for live calendar booking.)`);
+    showStatus('ok', `${summary}<br>Online sending is not connected yet. Copy your details and send them to us by SMS or WhatsApp.<br>
+      <button type="button" class="btn btn-primary" id="copy-booking">Copy booking details</button>`);
+    $('#copy-booking').addEventListener('click', async (ev) => {
+      try { await navigator.clipboard.writeText(text); }
+      catch { const ta = document.createElement('textarea'); ta.value = text; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+      ev.target.textContent = 'Copied!';
+    });
   }
 });
 
